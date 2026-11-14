@@ -1,12 +1,43 @@
 **English** · [繁體中文](README.zh-TW.md)
 
 # PCDeskCYD
+
+PCDeskCYD is a 3-page touchscreen Home Assistant control panel on a Cheap
+Yellow Display (ESP32-2432S028). It controls 7 climate, light and fan
+entities across three rooms. It is for one specific home setup; see
+[Setup](#setup) before you flash it on yours.
+
 <img width="3024" height="2081" alt="image" src="https://github.com/user-attachments/assets/47d75915-9cf5-43b6-af75-a281262daafc" />
 
-A 3-page touchscreen Home Assistant control panel running on a Cheap
-Yellow Display (ESP32-2432S028), talking to HA over its native WebSocket
-API with a REST fallback for initial state. Built with PlatformIO +
-Arduino + LVGL 9 + TFT_eSPI.
+## At a glance
+
+| | |
+|---|---|
+| What I built | A control panel for one home: 7 entities on one board. The 7 entities are set in source files (see [Limits and open items](#limits-and-open-items)). |
+| Result | Entity state changes from HA show on screen within ~250ms |
+| Stack | PlatformIO + Arduino + LVGL 9 + TFT_eSPI, on ESP32-2432S028 (2.8" 320x240 ST7789, XPT2046 touch, no PSRAM) |
+| Link | HA native WebSocket API (`subscribe_trigger`), with a REST fallback for initial state |
+| Status | Active |
+
+## How it works
+
+```
+            core 0 (ha_net task)              core 1 (LVGL)
+ HA <--> WebSocket subscribe_trigger --> g_entities[] --> ui_manager_refresh
+ HA <--  REST GET /api/states/<id>   (state)            (every 250ms)
+ HA <--  WS call_service             <-- tap on core 1 (queued to core 0)
+```
+
+- All WiFi/WebSocket/HTTP I/O runs on a dedicated FreeRTOS task pinned to
+  core 0. LVGL/display stays exclusively on core 1.
+- Touch handlers on core 1 do not call the WebSocket directly. They queue
+  `call_service` requests to the net task.
+- On connect, the panel fetches each entity's state once over REST
+  (`GET /api/states/<entity_id>`). Live updates come from a scoped
+  `subscribe_trigger` WebSocket subscription: one trigger event for the
+  7 entity IDs, not every `state_changed` event in HA.
+- Taps repaint immediately. If a call fails, the next confirmed HA state
+  corrects the screen.
 
 ## Features
 
@@ -47,7 +78,7 @@ reading before touching display/touch/font code.
    pio run -t upload
    ```
 
-## Project structure
+## Repo layout
 
 - [`PLAN.md`](PLAN.md) -- the original implementation plan, milestone by
   milestone (M1 display bring-up through M7 detail pages), kept updated
@@ -61,6 +92,23 @@ reading before touching display/touch/font code.
   state -> icon binding
 - `src/ui_detail_climate.cpp` / `src/ui_detail_fan.cpp` -- full-screen
   control overlays
+- `include/` -- `config.h` (HA host/port), `ha_entities.h`, `lv_conf.h`,
+  and the gitignored `secrets.h`
+- `lib/`, `test/` -- placeholder READMEs from the PlatformIO template
+
+## Limits and open items
+
+- The default entity list is wired to one home. On a different HA
+  instance, you must edit `g_entities[]` and the room page files first.
+- `src/ha_client.cpp` includes `secrets.h`. If
+  `include/secrets.h.example` is missing from your checkout, create
+  `include/secrets.h` with `WIFI_SSID`, `WIFI_PASS` and `HA_TOKEN`
+  (see [`PLAN.md`](PLAN.md), Milestone 2).
+- On this library stack, `get_states` does not work over the WebSocket.
+  The 15KB frame cap and its cause are in
+  [`HARDWARE_NOTES.md`](HARDWARE_NOTES.md).
+- Brightness sensor, OTA updates and multiple HA instances are outside
+  v1 scope (see [`PLAN.md`](PLAN.md)).
 
 ## License
 
