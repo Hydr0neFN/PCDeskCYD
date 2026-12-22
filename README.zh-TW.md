@@ -2,85 +2,60 @@
 
 # PCDeskCYD
 
-PCDeskCYD 是一台跑在 Cheap Yellow Display（ESP32-2432S028）上的 3 頁式觸控
-Home Assistant 控制面板，管三個房間、7 個空調／燈光／風扇實體。預設設定是綁
-某一個住家，燒到別人的 HA 之前先看[設定](#設定)一節。
+一塊小型的 Home Assistant 觸控面板：2.8 吋「Cheap Yellow Display」（ESP32-2432S028），管三個房間的三台冷氣、三盞燈和一台電風扇。實體清單直接寫在原始碼裡，請把它當成一份能動的範例來改。
 
-<img width="3024" height="2081" alt="image" src="https://github.com/user-attachments/assets/47d75915-9cf5-43b6-af75-a281262daafc" />
+<img src="docs/img/study-page.jpg" width="520" alt="一手拿著的面板，畫面是書房頁：冷氣磚顯示 28°C、關閉，吊燈磚亮黃色、開啟，坎燈磚關閉，下方是三個房間的分頁">
 
-## 概覽
+*書房頁：客廳冷氣、書房吊燈（開）、書房坎燈（關）。另外兩個分頁是次臥和廚房。*
 
-| | |
+| 分頁 | 圖示 |
 |---|---|
-| 做了什麼 | 一個住家用一台板子的控制面板，板上固定 7 個實體。7 個實體是在原始碼裡設定的（見[限制與待辦](#限制與待辦)）。 |
-| 成果 | HA 裡的實體狀態改動，約 250ms 內就反映到螢幕上 |
-| 技術堆疊 | PlatformIO + Arduino + LVGL 9 + TFT_eSPI，板子是 ESP32-2432S028（2.8 吋 320x240 ST7789、XPT2046 觸控、無 PSRAM） |
-| 連線 | HA 原生 WebSocket API（`subscribe_trigger`），初始狀態另外走 REST 備援 |
-| 狀態 | 持續維護中 |
+| 書房 | 冷氣、吊燈、坎燈 |
+| 次臥 | 冷氣、燈 |
+| 廚房 | 冷氣、電風扇 |
 
-## 運作方式
+點燈直接開關。點冷氣或電風扇會進到專屬頁面：冷氣調溫度、模式、風速；電風扇調風速、模式和擺頭。30 秒沒碰，背光就淡出。
 
+## 點下去先變色，冷氣晚點才回話
+
+我的冷氣整合要繞一趟雲端，一個指令要 1.7 到 2.0 秒才收得到確認。傻等的話，觸控螢幕就像壞掉一樣；中途拿舊值重畫又會閃。所以面板先照你按的畫，維持到 Home Assistant 回報相同的值為止，5 秒還對不上就放棄。
+
+```mermaid
+sequenceDiagram
+    participant S as 畫面 (core 1)
+    participant N as 網路任務 (core 0)
+    participant H as Home Assistant
+    S->>S: 點下去，立刻重畫
+    S->>N: 排進佇列
+    N->>H: call_service
+    H-->>N: 新狀態（冷氣要 1.7 到 2.0 秒）
+    N-->>S: 畫面每 250 ms 讀一次
+    S->>S: 一直對不上就退回原值
 ```
-            core 0 (ha_net task)              core 1 (LVGL)
- HA <--> WebSocket subscribe_trigger --> g_entities[] --> ui_manager_refresh
- HA <--  REST GET /api/states/<id>   (state)            (every 250ms)
- HA <--  WS call_service             <-- tap on core 1 (queued to core 0)
-```
 
-- 所有 WiFi／WebSocket／HTTP I/O 都交給綁在 core 0 的專屬 FreeRTOS 任務處理；
-  LVGL 和螢幕只在 core 1 上跑。
-- core 1 上的觸控處理程式不會直接呼叫 WebSocket，而是把 `call_service` 請求
-  排進佇列，由網路任務送出。
-- 連線後先用 REST（`GET /api/states/<entity_id>`）各抓一次每個實體的狀態，
-  之後的即時更新來自限定範圍的 `subscribe_trigger` WebSocket 訂閱：一筆觸發
-  事件只涵蓋這 7 個 entity ID，不會收到 HA 裡全部實體的 `state_changed`。
-- 點下去畫面馬上重繪；若呼叫失敗，等下一個 HA 確認狀態再修正回來。
+網路的事全在 core 0，畫面的事全在 core 1；觸控只負責把指令丟進佇列。
 
-## 功能
+## 這塊板子教我的事
 
-- **3 個房間分頁**（書房／次臥／廚房）搭配觸控導覽，各分頁將空調、燈光與風扇實體顯示為即時更新的圖示磚
-- **即時同步**：用限定範圍的 `subscribe_trigger` WebSocket 訂閱，HA 裡的實體狀態一變，約 250ms 內螢幕就會跟著更新
-- **觸控控制**：直接從房間分頁開關燈光；輕觸空調或風扇圖示可開啟完整詳細資訊頁面（溫度、HVAC 模式、風速、擺頭、預設模式）
-- **樂觀 UI（Optimistic UI）**：輕觸操作立即重繪畫面，若呼叫失敗則會依下一次確認的 HA 狀態自我校正
-- **支援 CJK 標籤**：用產生出來的 Noto Sans TC 字型子集顯示標籤，燈光／空調圖示則用 Segoe Fluent Icons 字形
-- **雙核心運作**：所有 WiFi／WebSocket／HTTP I/O 都在綁定 core 0 的專屬 FreeRTOS 任務上跑；LVGL／顯示器則固定留在 core 1 上
+- **一個太大的訊息就能弄斷 WebSocket。** 函式庫會丟掉超過 15 KB 的 frame，程式根本看不到。Home Assistant 的完整狀態超過 100 KB，面板就一直連線、要資料、斷線。現在改成 7 個實體各自走 REST 抓一次，再用 `subscribe_trigger` 只訂閱這 7 個的變化。
+- **螢幕晶片不是看起來那顆。** 有兩個月的時間都把它當 ILI9341 相容品在跑。它其實是 ST7789，用錯的驅動把深色全染藍，淺色主題剛好蓋住，換到 [NLDeskCYD](https://github.com/Hydr0neFN/NLDeskCYD) 的深色主題才露餡。
+- **換頁不做滑動動畫。** 板子沒接 TE（tearing effect）腳，只要畫面在移動就看得到撕裂線，所以直接切換。
 
-## 硬體
+細節寫在 [HARDWARE_NOTES.md](HARDWARE_NOTES.md)，包括兩個字型無聲無息失效的狀況。[PLAN.md](PLAN.md) 是最初的開發計畫。
 
-ESP32-2432S028 ("Cheap Yellow Display", CYD) -- 2.8" 320x240 ST7789 TFT（先前一直被誤認為 ILI9341 仿製晶片）、XPT2046 電阻式觸控、無 PSRAM。開發這塊板子時發現的驅動程式特性、WebSocket 訊框大小限制，還有字型處理流程的注意事項，請看 [HARDWARE_NOTES.md](HARDWARE_NOTES.md) — 改顯示／觸控／字型程式碼之前很值得先讀。
+## 改成你自己的
 
-## 設定
-
-1. 複製 `include/secrets.h.example` 為 `include/secrets.h`，並填入您的 WiFi 連線憑證與 Home Assistant 長期存取權杖（**Profile -> Security -> Long-Lived Access Tokens** in HA）。
-2. 編輯 `include/config.h`，填入您的 HA 主機名稱／連接埠。
-3. 編輯 `src/ha_client.cpp` 中的實體列表（`g_entities[]`）與房間分頁檔案（`src/ui_page_*.cpp`），以符合您自己的 HA 實體 — 本儲存庫的預設值是照某個住家的空調／燈光／風扇配置設定的，換到另一套 HA 就用不上。
-4. 使用 [PlatformIO](https://platformio.org/) 建置並燒錄：
-   ```
+1. 把 `include/secrets.h.example` 複製成 `include/secrets.h`，填 Wi-Fi 名稱、密碼和 Home Assistant 的長期存取權杖（**Profile → Security**）。
+2. 在 `include/config.h` 填 Home Assistant 位址。連線走沒加密的 HTTP，請留在區網內用。
+3. 換掉 `g_entities[]`（`src/ha_client.cpp`）和 `src/ui_page_*.cpp` 裡的實體。`src/ui_manager.cpp` 的陣列大小剛好是 7，電風扇的模式名稱寫在 `src/ui_detail_fan.cpp`。
+4. 中文字型檔只收了現在用到的字，加新標籤要重做子集，不然那些字會是空白。
+5. 編譯燒錄：
+   ```bash
    pio run -t upload
    ```
 
-## 專案結構
+程式呼叫 `ledcAttach`，需要 Arduino-ESP32 core 3。`platformio.ini` 沒鎖平台版本，先確認你裝的是哪一版：`espressif32` 7.x 以前帶的是 core 2。
 
-- [`PLAN.md`](PLAN.md) -- 原始實作計畫，逐一記錄各個里程碑（從 M1 螢幕點亮到 M7 詳細資訊頁面），實際做法和最初設計不同時會隨時更新
-- [`HARDWARE_NOTES.md`](HARDWARE_NOTES.md) -- 開發板專屬的經驗與發現：顯示驅動程式選擇、WebSocket 函式庫的 15KB 訊框上限，以及 `get_states` 在這套架構下為什麼行不通、CJK／圖示字型流程注意事項、畫面撕裂限制
-- `src/ha_client.cpp` -- WiFi/WebSocket/REST、實體狀態、`call_service`
-- `src/ui_manager.cpp` + `src/ui_page_*.cpp` -- 房間分頁、導覽、即時狀態 -> 圖示綁定
-- `src/ui_detail_climate.cpp` / `src/ui_detail_fan.cpp` -- 全螢幕控制疊加層
-- `include/` -- `config.h`（HA 主機／連接埠）、`ha_entities.h`、`lv_conf.h`，以及不進版控的 `secrets.h`
-- `lib/`、`test/` -- PlatformIO 範本留下的預留 README
+沒有 OTA，也沒有環境光感測。螢幕暗掉時點一下，手指下面那顆按鈕也會一併被按下去。
 
-## 限制與待辦
-
-- 預設實體清單只對應一個住家。換成別的 HA 之前，要先改掉 `g_entities[]`
-  和各房間分頁的檔案。
-- `src/ha_client.cpp` 會 include `secrets.h`。如果 checkout 裡沒有
-  `include/secrets.h.example`，就自己建一份 `include/secrets.h`，填好
-  `WIFI_SSID`、`WIFI_PASS`、`HA_TOKEN`（見 [`PLAN.md`](PLAN.md) 的
-  Milestone 2）。
-- 用這套函式庫時， `get_states` 沒辦法從 WebSocket 取得。15KB 訊框上限和
-  原因寫在 [`HARDWARE_NOTES.md`](HARDWARE_NOTES.md)。
-- 亮度感測器、OTA 更新、支援多台 HA 都不在 v1 範圍內（見 [`PLAN.md`](PLAN.md)）。
-
-## 授權條款
-
-MIT -- 請參閱 [LICENSE](LICENSE)。
+採用 MIT License，見 [LICENSE](LICENSE)。
