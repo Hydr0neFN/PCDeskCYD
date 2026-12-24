@@ -38,7 +38,7 @@ All network traffic runs on core 0 and all drawing on core 1; a tap only drops a
 ## What this board taught me
 
 - **One big message kills the WebSocket.** The library drops any frame over 15 KB, before the code sees it. Home Assistant's full state dump is over 100 KB, so the panel looped on connect, request, disconnect. It now fetches its 7 entities one by one over REST and subscribes to changes for only those (`subscribe_trigger`).
-- **The display is not what it looked like.** It ran for two months as an ILI9341 clone. It is an ST7789, and the wrong driver had been tinting every dark colour blue, which this light theme hid. [NLDeskCYD](https://github.com/Hydr0neFN/NLDeskCYD)'s dark one gave it away.
+- **The display controller is an ST7789.** It was driven as an ILI9341 clone for two months. The wrong driver tinted every dark colour blue, which this light theme masked; [NLDeskCYD](https://github.com/Hydr0neFN/NLDeskCYD)'s dark theme exposed it.
 - **No sliding page transitions.** The board has no tearing-effect pin wired, so any moving transition shows a tear. Pages switch instantly.
 
 The details, including two silent font failures, are in [HARDWARE_NOTES.md](HARDWARE_NOTES.md). [PLAN.md](PLAN.md) is the original build plan.
