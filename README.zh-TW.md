@@ -54,10 +54,10 @@ sequenceDiagram
    pio run -t upload
    ```
 
-程式呼叫 `ledcAttach`，需要 Arduino-ESP32 core 3。`platformio.ini` 沒鎖平台版本，先確認你裝的是哪一版：`espressif32` 7.x 以前帶的是 core 2。
+程式用到 `ledcAttach`，這個函式要 Arduino-ESP32 core 3 才有，所以 `platformio.ini` 鎖定 [pioarduino](https://github.com/pioarduino/platform-espressif32) 55.03.39（core 3.3.9）。PlatformIO 官方的 `espressif32` 到 7.x 為止都還是 core 2。
 
 沒有 OTA，也沒有環境光感測。螢幕暗掉時點一下，手指下面那顆按鈕也會一併被按下去。
 
 採用 MIT License，見 [LICENSE](LICENSE)。
 
-Noto Sans TC 子集（`src/font_noto_*.c`）採用 SIL Open Font License 1.1，見 [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt)。
+Noto Sans TC 子集（`src/font_noto_*.c`）採用 SIL Open Font License 1.1，見 [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt)。冷氣和電燈的圖示（`src/font_ac_28.c`、`src/font_light_28.c`）取自 [Material Design Icons](https://pictogrammers.com/library/mdi/)，採用 Apache License 2.0，見 [licenses/Apache-2.0-MaterialDesignIcons.txt](licenses/Apache-2.0-MaterialDesignIcons.txt)。

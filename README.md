@@ -54,10 +54,10 @@ The details, including two silent font failures, are in [HARDWARE_NOTES.md](HARD
    pio run -t upload
    ```
 
-The code needs Arduino-ESP32 core 3 (it calls `ledcAttach`). `platformio.ini` does not pin a platform version, so check which one you have: `espressif32` 7.x and older ship core 2.
+The code needs Arduino-ESP32 core 3 (it calls `ledcAttach`), so `platformio.ini` pins [pioarduino](https://github.com/pioarduino/platform-espressif32) 55.03.39 (core 3.3.9). PlatformIO's own `espressif32` 7.x and older ship core 2, which does not have that function.
 
 There are no over-the-air updates and no ambient light sensing. A touch on the dark screen also presses whatever is under your finger.
 
 MIT License, see [LICENSE](LICENSE).
 
-The Noto Sans TC subsets (`src/font_noto_*.c`) are under the SIL Open Font License 1.1, see [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt).
+The Noto Sans TC subsets (`src/font_noto_*.c`) are under the SIL Open Font License 1.1, see [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt). The two icon glyphs (`src/font_ac_28.c`, `src/font_light_28.c`) come from [Material Design Icons](https://pictogrammers.com/library/mdi/) under the Apache License 2.0, see [licenses/Apache-2.0-MaterialDesignIcons.txt](licenses/Apache-2.0-MaterialDesignIcons.txt).

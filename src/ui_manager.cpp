@@ -232,10 +232,9 @@ static void set_bg_color_if_changed(lv_obj_t *obj, lv_color_t color) {
 // are safe against the font subset regardless of what HA's live
 // friendly_name contains. See HARDWARE_NOTES.md.
 
-// U+E9CA "Frigid" from Segoe Fluent Icons (C:\Windows\Fonts\SegoeIcons.ttf)
-// -- closest built-in match for a cooling/AC glyph; LVGL's own LV_SYMBOL_*
-// set has nothing thermostat/AC-shaped. Confirmed present in the font via
-// fontTools before generating font_ac_28.c (see HARDWARE_NOTES.md).
+// "snowflake" from Material Design Icons (U+F0717), mapped to U+E9CA when
+// font_ac_28.c was generated; LVGL's own LV_SYMBOL_* set has nothing
+// thermostat/AC-shaped (see HARDWARE_NOTES.md).
 #define AC_ICON "\xEE\xA7\x8A"
 
 static void update_climate_ui(IconWidgets w, const ClimateState *s) {
@@ -256,10 +255,9 @@ static void update_climate_ui(IconWidgets w, const ClimateState *s) {
   set_label_text_if_changed(w.status_label, buf);
 }
 
-// U+EA80 "Lightbulb" from Segoe Fluent Icons (same source/verification as
-// AC_ICON above). Only one glyph confirmed available (no separate on/off
-// variant found in Microsoft's docs) -- color carries on/off state instead,
-// same pattern as the fan icon's static LV_SYMBOL_LOOP.
+// "lightbulb" from Material Design Icons (U+F0335), mapped to U+EA80 in
+// font_light_28.c. One glyph for both states -- color carries on/off, same
+// pattern as the fan icon's static LV_SYMBOL_LOOP.
 #define LIGHT_ICON "\xEE\xAA\x80"
 
 static void update_light_ui(IconWidgets w, const LightState *s) {
