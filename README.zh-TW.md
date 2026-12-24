@@ -38,7 +38,7 @@ sequenceDiagram
 ## 這塊板子教我的事
 
 - **一個太大的訊息就能弄斷 WebSocket。** 函式庫會丟掉超過 15 KB 的 frame，程式根本看不到。Home Assistant 的完整狀態超過 100 KB，面板就一直連線、要資料、斷線。現在改成 7 個實體各自走 REST 抓一次，再用 `subscribe_trigger` 只訂閱這 7 個的變化。
-- **螢幕晶片不是看起來那顆。** 有兩個月的時間都把它當 ILI9341 相容品在跑。它其實是 ST7789，用錯的驅動把深色全染藍，淺色主題剛好蓋住，換到 [NLDeskCYD](https://github.com/Hydr0neFN/NLDeskCYD) 的深色主題才露餡。
+- **螢幕晶片是 ST7789。** 前兩個月都把它當 ILI9341 相容品來驅動。driver 用錯，深色會整個偏藍，但這裡用淺色主題，剛好看不出來，換到 [NLDeskCYD](https://github.com/Hydr0neFN/NLDeskCYD) 的深色主題才露餡。
 - **換頁不做滑動動畫。** 板子沒接 TE（tearing effect）腳，只要畫面在移動就看得到撕裂線，所以直接切換。
 
 細節寫在 [HARDWARE_NOTES.md](HARDWARE_NOTES.md)，包括兩個字型無聲無息失效的狀況。[PLAN.md](PLAN.md) 是最初的開發計畫。
