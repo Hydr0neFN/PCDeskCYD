@@ -59,3 +59,5 @@ sequenceDiagram
 沒有 OTA，也沒有環境光感測。螢幕暗掉時點一下，手指下面那顆按鈕也會一併被按下去。
 
 採用 MIT License，見 [LICENSE](LICENSE)。
+
+Noto Sans TC 子集（`src/font_noto_*.c`）採用 SIL Open Font License 1.1，見 [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt)。
