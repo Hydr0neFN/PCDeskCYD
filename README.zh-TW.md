@@ -60,4 +60,4 @@ sequenceDiagram
 
 採用 MIT License，見 [LICENSE](LICENSE)。
 
-Noto Sans TC 子集（`src/font_noto_*.c`）採用 SIL Open Font License 1.1，見 [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt)。
+Noto Sans TC 子集（`src/font_noto_*.c`）採用 SIL Open Font License 1.1，見 [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt)。冷氣和電燈的圖示（`src/font_ac_28.c`、`src/font_light_28.c`）取自 [Material Design Icons](https://pictogrammers.com/library/mdi/)，採用 Apache License 2.0，見 [licenses/Apache-2.0-MaterialDesignIcons.txt](licenses/Apache-2.0-MaterialDesignIcons.txt)。

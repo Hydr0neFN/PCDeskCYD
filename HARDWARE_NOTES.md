@@ -245,37 +245,34 @@ Keep the symbol set scoped to just what that specific bold usage needs
 font object from `font_noto_28`, doesn't replace it. Declare via the same
 `LV_FONT_CUSTOM_DECLARE` mechanism in `lv_conf.h`.
 
-## AC/climate icon: Segoe Fluent Icons, not LVGL's LV_SYMBOL_*
+## AC and light icons: Material Design Icons, not LVGL's LV_SYMBOL_*
 
-LVGL's built-in symbol set has no thermostat/AC/snowflake glyph. Used
-`C:\Windows\Fonts\SegoeIcons.ttf` (ships with Windows) instead: U+E9CA
-"Frigid" (closest built-in match to a cooling concept), confirmed present
-in the font's cmap via `fontTools` (`TTFont(path).getBestCmap()`) *before*
-generating the icon font -- these PUA icon fonts don't have greppable
-descriptive glyph names in the file itself, only Microsoft's own docs
-(learn.microsoft.com Segoe Fluent Icons page) name them, so cross-check
-both the doc's codepoint claim and the actual local font file rather than
-trusting either alone:
+LVGL's built-in symbol set has no thermostat/AC/snowflake or lightbulb
+glyph. Both come from the Material Design Icons webfont (`@mdi/font`,
+Apache-2.0): `snowflake` U+F0717 and `lightbulb` U+F0335. The names and
+code points are in `scss/_variables.scss` of the package:
 ```
-npx lv_font_conv --font C:\Windows\Fonts\SegoeIcons.ttf --size 28 --bpp 4 \
-  --format lvgl --range 0xE9CA-0xE9CA -o font_ac_28.c
+npm pack @mdi/font@7.4.47 && tar -xzf mdi-font-7.4.47.tgz && cd package/fonts
+npx lv_font_conv@1.5.3 --font materialdesignicons-webfont.ttf --size 28 --bpp 4 \
+  --format lvgl --range '0xF0717=>0xE9CA' -o font_ac_28.c
+npx lv_font_conv@1.5.3 --font materialdesignicons-webfont.ttf --size 28 --bpp 4 \
+  --format lvgl --range '0xF0335=>0xEA80' -o font_light_28.c
 ```
-Referenced in code as an explicit UTF-8 byte-literal macro (`"\xEE\xA7\x8A"`
-for U+E9CA), not a plain source-file `°`-style literal -- the codepoint
-is outside what any editor/keyboard types directly. This is a *separate*
-font object from `font_noto_*`/Montserrat; the climate room-icon's glyph
-label switches its font to `&font_ac_28` specifically (light/fan icons on
-the same struct type stay on Montserrat's `LV_SYMBOL_*`).
+The range option maps each glyph to a 3-byte code point. The code uses it as
+an explicit UTF-8 byte-literal macro (`"\xEE\xA7\x8A"` for U+E9CA,
+`"\xEE\xAA\x80"` for U+EA80), not a plain source-file `°`-style literal --
+no editor/keyboard types it directly. These are *separate* font objects from
+`font_noto_*`/Montserrat; the climate and light labels switch their font to
+`&font_ac_28` and `&font_light_28`, and the fan icon stays on Montserrat's
+`LV_SYMBOL_*`.
 
-## Light icon: same Segoe Fluent Icons source, single glyph + color
+One lightbulb glyph is used for both states, with color (yellow on / gray
+off) carrying the on/off signal, same pattern as the fan icon's static
+`LV_SYMBOL_LOOP`. The same font has `lightbulb-outline` (U+F0336) if a
+filled/outline pair is wanted later.
 
-U+EA80 "Lightbulb" (confirmed present in `SegoeIcons.ttf`'s cmap the same
-way as `AC_ICON` above). Only one lightbulb glyph turned up in Microsoft's
-docs for the visible codepoint ranges -- no separate lit/unlit variant
-confirmed, so this one glyph is reused for both states with color (yellow
-on / gray off) carrying the on/off signal, same pattern as the fan icon's
-static `LV_SYMBOL_LOOP`. If a filled/outline pair is ever confirmed to
-exist (unchecked ranges: PUA F000-F5FF, F600-F8CC), swap this out.
+Until 2026-12-24 both glyphs came from Segoe Fluent Icons, a Windows system
+font that may not be redistributed.
 
 ## Buttonmatrix label text != HA service value (M7)
 

@@ -60,4 +60,4 @@ There are no over-the-air updates and no ambient light sensing. A touch on the d
 
 MIT License, see [LICENSE](LICENSE).
 
-The Noto Sans TC subsets (`src/font_noto_*.c`) are under the SIL Open Font License 1.1, see [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt).
+The Noto Sans TC subsets (`src/font_noto_*.c`) are under the SIL Open Font License 1.1, see [licenses/OFL-NotoSansTC.txt](licenses/OFL-NotoSansTC.txt). The two icon glyphs (`src/font_ac_28.c`, `src/font_light_28.c`) come from [Material Design Icons](https://pictogrammers.com/library/mdi/) under the Apache License 2.0, see [licenses/Apache-2.0-MaterialDesignIcons.txt](licenses/Apache-2.0-MaterialDesignIcons.txt).
