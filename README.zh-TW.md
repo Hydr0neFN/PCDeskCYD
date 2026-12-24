@@ -54,7 +54,7 @@ sequenceDiagram
    pio run -t upload
    ```
 
-程式呼叫 `ledcAttach`，需要 Arduino-ESP32 core 3，所以 `platformio.ini` 鎖定 [pioarduino](https://github.com/pioarduino/platform-espressif32) 55.03.39（core 3.3.9）。PlatformIO 官方的 `espressif32` 到 7.x 為止都還是 core 2，沒有這個函式。
+程式用到 `ledcAttach`，這個函式要 Arduino-ESP32 core 3 才有，所以 `platformio.ini` 鎖定 [pioarduino](https://github.com/pioarduino/platform-espressif32) 55.03.39（core 3.3.9）。PlatformIO 官方的 `espressif32` 到 7.x 為止都還是 core 2。
 
 沒有 OTA，也沒有環境光感測。螢幕暗掉時點一下，手指下面那顆按鈕也會一併被按下去。
 
