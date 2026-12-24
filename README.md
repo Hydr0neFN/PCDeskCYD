@@ -54,7 +54,7 @@ The details, including two silent font failures, are in [HARDWARE_NOTES.md](HARD
    pio run -t upload
    ```
 
-The code needs Arduino-ESP32 core 3 (it calls `ledcAttach`). `platformio.ini` does not pin a platform version, so check which one you have: `espressif32` 7.x and older ship core 2.
+The code needs Arduino-ESP32 core 3 (it calls `ledcAttach`), so `platformio.ini` pins [pioarduino](https://github.com/pioarduino/platform-espressif32) 55.03.39 (core 3.3.9). PlatformIO's own `espressif32` 7.x and older ship core 2, which does not have that function.
 
 There are no over-the-air updates and no ambient light sensing. A touch on the dark screen also presses whatever is under your finger.
 
